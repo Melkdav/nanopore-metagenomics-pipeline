@@ -1,176 +1,168 @@
-Environmental and Clinical Metagenomics Pipeline (Nanopore-based)
-Overview
+# 🧬 Environmental and Clinical Metagenomics Pipeline  
+### Long-read (Oxford Nanopore) Workflow for Microbiome and Resistome Analysis  
 
-This repository describes a reproducible bioinformatics workflow for long-read metagenomic data (Oxford Nanopore), including:
+---
 
-Raw read quality control
+## 📖 Overview
 
-Adapter trimming and filtering
+This repository describes a reproducible bioinformatics workflow for long-read metagenomic sequencing data generated using **Oxford Nanopore Technologies (ONT)**.
 
-De novo assembly (metaFlye)
+All analyses were performed using the **Galaxy public server (v25.0.3)**  
+🔗 https://usegalaxy.org/
 
-Assembly quality assessment
+The pipeline includes:
 
-Taxonomic profiling (microbiome)
+- Raw read quality control  
+- Adapter trimming and read filtering  
+- De novo metagenomic assembly  
+- Assembly quality assessment  
+- Taxonomic classification (microbiome profiling)  
+- Antimicrobial resistance gene detection (resistome)  
+- Taxonomic origin confirmation of AMR-containing contigs  
 
-Antimicrobial resistance gene detection (resistome)
+---
 
-Taxonomic origin assignment of AMR-containing contigs
+# 📂 1. Input Data
 
-All analyses were performed using the Galaxy public server (v25.0.3):
-https://usegalaxy.org/
+- Raw sequencing files: **FASTQ (Nanopore long reads)**
 
-1. Input Data
+---
 
-Raw sequencing data: FASTQ files (Oxford Nanopore long reads)
+# 🔍 2. Quality Control
 
-2. Quality Control
-2.1 Raw Read Metrics
+## 2.1 Raw Read Assessment
 
-Tools:
+Tools used:
 
-NanoPlot v1.28.2
-
-Falco v1.2.4
+- **NanoPlot v1.28.2**
+- **Falco v1.2.4**
 
 Metrics evaluated:
 
-Number of reads
+- Number of reads  
+- Total bases  
+- N50  
+- Phred quality score distribution  
 
-Total bases
+---
 
-N50
+# ✂ 3. Adapter Removal and Filtering
 
-Phred quality score distribution
+## 3.1 Adapter/Barcode Trimming
 
-3. Adapter Trimming and Filtering
-3.1 Adapter/Barcode Removal
+- **Porechop v0.2.4**
 
-Tool: Porechop v0.2.4
+## 3.2 Quality and Length Filtering
 
-3.2 Quality and Length Filtering
+- **Filtlong v0.3.1**
 
-Tool: Filtlong v0.3.1
+Parameters applied:
 
-Parameters:
+- Minimum read length: **1000 bp**
+- Quality threshold: **Q10**
+- Removal of lowest 10% reads
 
-Minimum length: 1000 bp
+---
 
-Minimum quality threshold: Q10
+# 🧩 4. De Novo Assembly
 
-Retained best 90% reads (10% filtering)
-
-4. De Novo Assembly
-4.1 Assembly
-
-Tool: Flye v2.9.6
-
-Mode: metaFlye
-
-Parameters: default for long reads
+- **Flye v2.9.6**
+- Mode: **metaFlye**
+- Parameters: default for long reads
 
 Output:
+- Assembled contigs (FASTA format)
 
-Assembled contigs (FASTA)
+---
 
-5. Assembly Quality Assessment
+# 📊 5. Assembly Quality Assessment
 
-Tool: MetaQUAST v5.3.0
+- **MetaQUAST v5.3.0**
 
 Metrics evaluated:
 
-Number of contigs ≥ 500 bp
+- Number of contigs ≥ 500 bp  
+- N50  
+- L50  
+- Total assembly length  
+- GC content (%)  
+- Number of Ns  
 
-N50
+---
 
-L50
+# 🦠 6. Microbiome Analysis (Taxonomic Classification)
 
-Total assembly length
+## 6.1 Classification Tools
 
-GC content (%)
+- **Kraken v1.3.1**
+- **Kraken2 v2.1.3**
+- **Kraken-report v1.3.1**
+- **KrakenTools v1.2.1**
 
-Number of Ns
+### Database
 
-6. Microbiome Analysis (Taxonomic Classification)
-6.1 Taxonomic Classification
+- **GTDB v220 (Bacteria and Archaea)**
+- Prebuilt RefSeq indexes  
+- Version: 2024-11-09  
+- Downloaded: 2025-02-12  
 
-Tools:
+## 6.2 Visualization
 
-Kraken v1.3.1
-
-Kraken2 v2.1.3
-
-Kraken-report v1.3.1
-
-KrakenTools v1.2.1
-
-Database:
-
-GTDB v220 (Bacteria and Archaea)
-
-Prebuilt RefSeq indexes
-
-Version: 2024-11-09
-
-Downloaded: 2025-02-12
-
-6.2 Visualization
-
-Pavian v1.0
+- **Pavian v1.0**
 
 Input files:
+- `.report`
+- `.txt`
 
-.report
+---
 
-.txt
+# 🧪 7. Resistome Analysis (Antimicrobial Resistance Genes)
 
-7. Resistome Analysis (AMR Genes)
-7.1 AMR Gene Detection
+## 7.1 AMR Gene Detection
 
 Tools and Databases:
 
-ResFinder v4.7.2
-
-CARD (latest available version at analysis time)
-
-ABRicate v1.0.1
+- **ResFinder v4.7.2**
+- **CARD (Comprehensive Antibiotic Resistance Database)**
+- **ABRicate v1.0.1**
 
 Database used with ABRicate:
 
-NCBI-BARRGD (Bacterial Antimicrobial Resistance Reference Gene Database)
+- **NCBI-BARRGD (Bacterial Antimicrobial Resistance Reference Gene Database)**
 
-8. Taxonomic Origin of AMR-Containing Contigs
+---
+
+# 🔬 8. Taxonomic Origin of AMR-Containing Contigs
 
 To determine the taxonomic origin of contigs carrying antimicrobial resistance genes:
 
-BLASTn search
+- **BLASTn**
+- Database: **NCBI nucleotide database (nt)**
 
-Database: NCBI nucleotide database (nt)
+---
 
-9. Pipeline Summary (Workflow)
+# 🔁 Pipeline Summary
 
-FASTQ → NanoPlot / Falco
+1. FASTQ → NanoPlot / Falco  
+2. Porechop → Adapter removal  
+3. Filtlong → Quality filtering  
+4. Flye (metaFlye) → Assembly  
+5. MetaQUAST → Assembly evaluation  
+6. Kraken2 (GTDB v220) → Taxonomic profiling  
+7. Pavian → Visualization  
+8. ResFinder / CARD / ABRicate → AMR detection  
+9. BLASTn (nt) → Taxonomic confirmation  
 
-Porechop → Adapter removal
+---
 
-Filtlong → Quality filtering
+# 📌 Reproducibility Notes
 
-Flye (metaFlye) → Assembly
+- All analyses performed on **Galaxy public server (v25.0.3)**
+- Tool versions explicitly specified
+- Database versions recorded when available
 
-MetaQUAST → Assembly metrics
+---
 
-Kraken2 (GTDB v220) → Taxonomic classification
+## 📬 Contact
 
-Pavian → Visualization
-
-ResFinder / CARD / ABRicate → AMR detection
-
-BLASTn (nt) → Taxonomic confirmation of AMR contigs
-
-10. Reproducibility Notes
-
-All analyses performed on Galaxy public server (v25.0.3)
-
-Tool versions explicitly specified
-
-Database versions recorded where applicable
+For questions or collaboration opportunities, please open an issue in this repository.
